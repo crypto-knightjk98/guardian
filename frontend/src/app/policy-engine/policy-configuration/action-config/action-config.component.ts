@@ -27,8 +27,6 @@ export class ActionConfigComponent implements OnInit {
         optionsGroup: false,
         fileGroup: false,
         options: {},
-        filterGroup: false,
-        filters: {},
         dropdownGroup: false
     };
 
