@@ -40,7 +40,7 @@ export class ExportPolicyDialog {
             .subscribe(result => {
                 let downloadLink = document.createElement('a');
                 downloadLink.href = window.URL.createObjectURL(result);
-                downloadLink.setAttribute('download', 'policy.zip');
+                downloadLink.setAttribute('download', `policy_${Date.now()}.zip`);
                 document.body.appendChild(downloadLink);
                 downloadLink.click();
                 setTimeout(() => {
