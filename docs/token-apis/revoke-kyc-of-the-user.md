@@ -37,17 +37,17 @@ PUT  /tokens/{tokenId}/{username}/revokeKyc
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenInfo'
-        400:
+400:
           description: Bad Request.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        401:
+401:
           description: Unauthorized.
-        403:
+403:
           description: Forbidden.
-        500:
+500:
           description: Internal server error.
           content:
             application/json:
