@@ -2,9 +2,9 @@
 
 ### ASSOCIATES USER WITH TOKEN
 
-**Description:** Returns user information for the selected token.&#x20;
+**Description:** Associates the user with the provided Hedera token.&#x20;
 
-Only users with the Root Authority role are allowed to make the request.
+Only users with the Installer role are allowed to make the request.
 
 PUT  /tokens/{tokenId}/associate
 
