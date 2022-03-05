@@ -1,4 +1,4 @@
 import dotenv from 'dotenv';
-import {AccountId, PrivateKey} from "@hashgraph/sdk";
+import 'reflect-metadata'
 
 dotenv.config();
