@@ -1,4 +1,4 @@
-# Displays Current Settings
+# Displaying Current Settings
 
 ## DISPLAYS CURRENT SETTINGS
 
@@ -6,6 +6,23 @@
 {% swagger-description %}
 Returns current settings. For users with the Root Authority role only
 {% endswagger-description %}
+
+{% swagger-response status="200: OK" description="Success Operation" %}
+```javascript
+{
+    type: object
+            properties:
+			operatorId:
+			  type: string
+			operatorKey:
+			  type: string
+			schemaTopicId:
+			  type: string
+			nftApiKey:
+			  type: string
+}
+```
+{% endswagger-response %}
 
 {% swagger-response status="401: Unauthorized" description="Unauthorized" %}
 ```javascript
