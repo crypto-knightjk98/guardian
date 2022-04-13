@@ -27,6 +27,7 @@ export class DIDMessage extends Message {
         return JSON.stringify({
             action: this.action,
             type: this.type,
+            did: this.did,
             cid: this.urls[0].cid,
             url: this.urls[0].url
         });
