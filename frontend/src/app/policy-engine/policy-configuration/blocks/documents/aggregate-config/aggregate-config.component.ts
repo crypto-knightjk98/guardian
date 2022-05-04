@@ -33,6 +33,7 @@ export class AggregateConfigComponent implements OnInit {
     };
 
     block!: BlockNode;
+    allTimer!: BlockNode[];
 
     constructor(private dialog: MatDialog) {
     }
@@ -47,6 +48,7 @@ export class AggregateConfigComponent implements OnInit {
     }
 
     load(block: BlockNode) {
+        this.allTimer = this.all?.filter(e=>e.blockType=='timerBlock');
         this.block = block;
         this.block.expressions = this.block.expressions || [];
         this.block.uiMetaData = this.block.uiMetaData || {}
@@ -54,31 +56,6 @@ export class AggregateConfigComponent implements OnInit {
 
     onHide(item: any, prop: any) {
         item[prop] = !item[prop];
-    }
-
-    selectPeriod() {
-        if (this.block.period == 'custom') {
-            const dialogRef = this.dialog.open(CronConfigDialog, {
-                width: '550px',
-                disableClose: true,
-                data: {
-                    startDate: this.block.startDate
-                },
-                autoFocus: false
-            });
-            dialogRef.afterClosed().subscribe(async (result) => {
-                if (result) {
-                    this.block.periodMask = result.mask;
-                    this.block.periodInterval = result.interval;
-                } else {
-                    this.block.periodMask = '';
-                    this.block.periodInterval = '';
-                }
-            });
-        } else {
-            this.block.periodMask = '';
-            this.block.periodInterval = '';
-        }
     }
 
     addExpression() {
