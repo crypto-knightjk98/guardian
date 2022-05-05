@@ -64,4 +64,8 @@ export class AggregateConfigComponent implements OnInit {
             value: '',
         })
     }
+
+    onRemoveExpression(i: number) {
+        this.block.expressions.splice(i, 1);
+    }
 }
