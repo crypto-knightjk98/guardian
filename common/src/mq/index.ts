@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { JSONCodec, Subscription, NatsConnection, StringCodec, connect } from 'nats';
+import { Subscription, NatsConnection, StringCodec, connect } from 'nats';
 import { IMessageResponse, MessageError } from '../models/message-response';
 import * as zlib from 'zlib';
 
@@ -103,3 +103,5 @@ export class MessageBrokerChannel {
         });
     };
 }
+export * from './message-broker-channel'
+export * from './external-channel'
