@@ -1,17 +1,9 @@
-import { BlockModel } from '../models/block.model.js';
-import { BlocksRate } from '../rates/blocks-rate.js';
-import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/compare-options.interface.js';
-import { ReportTable } from '../../table/report-table.js';
-import { Status } from '../types/status.type.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
-import { ICompareResult } from '../interfaces/compare-result.interface.js';
-import { MergeUtils } from '../utils/merge-utils.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { ObjectRate } from '../rates/object-rate.js';
-import { CompareUtils } from '../utils/utils.js';
-import { CSV } from '../../table/csv.js';
-import { ModuleModel } from '../models/module.model.js';
+import { BlockModel, ModuleModel } from '../models/index.js';
+import { BlocksRate, ObjectRate } from '../rates/index.js';
+import { Status } from '../types/index.js';
+import { MergeUtils, CompareUtils } from '../utils/index.js';
+import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl, IRateMap, ICompareResult, IWeightModel, IRate } from '../interfaces/index.js';
+import { ReportTable, CSV } from '../table/index.js';
 
 /**
  * Component for comparing two modules

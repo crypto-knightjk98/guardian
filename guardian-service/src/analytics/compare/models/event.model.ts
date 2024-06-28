@@ -1,8 +1,7 @@
-import MurmurHash3 from 'imurmurhash';
+
 import { BlockModel } from './block.model.js';
-import { CompareOptions, IEventsLvl } from '../interfaces/compare-options.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
-import { IWeightItem } from '../interfaces/weight-item.interface.js';
+import { CompareOptions, IEventsLvl, IKeyMap, IWeightItem, IBlockEventRawData } from '../interfaces/index.js';
+import { Hash3 } from '../hash/utils.js';
 
 /**
  * Event Model
@@ -84,7 +83,7 @@ export class EventModel {
      */
     private _hash: string;
 
-    constructor(json: any) {
+    constructor(json: IBlockEventRawData) {
         this.actor = json.actor;
         this.disabled = json.disabled;
         this.input = json.input;
@@ -108,22 +107,22 @@ export class EventModel {
         if (target) {
             this._end = target.getWeight();
         }
-        const hashState = MurmurHash3();
+        const hashState = new Hash3();
         if (this._start) {
-            hashState.hash(`source:${this._start}`);
+            hashState.add(`source:${this._start}`);
         } else {
-            hashState.hash(`source:undefined`);
+            hashState.add(`source:undefined`);
         }
         if (this._end) {
-            hashState.hash(`target:${this._end}`);
+            hashState.add(`target:${this._end}`);
         } else {
-            hashState.hash('target:undefined');
+            hashState.add('target:undefined');
         }
-        hashState.hash(`actor:${this.actor}`);
-        hashState.hash(`disabled:${this.disabled}`);
-        hashState.hash(`input:${this.input}`);
-        hashState.hash(`output:${this.output}`);
-        const weight = String(hashState.result());
+        hashState.add(`actor:${this.actor}`);
+        hashState.add(`disabled:${this.disabled}`);
+        hashState.add(`input:${this.input}`);
+        hashState.add(`output:${this.output}`);
+        const weight = hashState.result();
         if (options.eventLvl === IEventsLvl.All) {
             this._weight = weight;
         } else {

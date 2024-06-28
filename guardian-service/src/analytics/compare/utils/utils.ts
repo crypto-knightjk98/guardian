@@ -1,14 +1,7 @@
-import { CSV } from '../../table/csv.js';
-import { IReportTable } from '../interfaces/report-table.interface.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import MurmurHash3 from 'imurmurhash';
-import * as crypto from 'crypto';
-import { Hashing } from '@guardian/common';
-import { SchemaModel } from '../models/schema.model.js';
-import { BlockModel } from '../models/block.model.js';
-import { BlockType } from '@guardian/interfaces';
-import { BlockToolModel } from '../models/block-tool.model.js';
+import { CSV } from '../table/csv.js';
+import { IReportTable, IRateMap, IRate, IBlockRawData } from '../interfaces/index.js';
+import { BlockToolModel, SchemaModel, BlockModel } from '../models/index.js';
+import { Hash3, Sha256 } from '../hash/utils.js';
 
 /**
  * Compare Utils
@@ -126,7 +119,7 @@ export class CompareUtils {
      * @static
      */
     public static aggregateHash(...args: string[]): string {
-        const hashState = MurmurHash3();
+        const hashState = new Hash3();
         for (const h of args) {
             hashState.hash(h);
         }
@@ -140,15 +133,7 @@ export class CompareUtils {
      * @static
      */
     public static sha256(data: string): string {
-        try {
-            const sha256 = crypto
-                .createHash('sha256')
-                .update(data)
-                .digest();
-            return Hashing.base58.encode(sha256);
-        } catch (error) {
-            return '';
-        }
+        return Sha256.base58(data);
     }
 
     /**
@@ -202,8 +187,8 @@ export class CompareUtils {
      * @public
      * @static
      */
-    public static createBlockModel(json: any, index: number): BlockModel {
-        if (json.blockType === BlockType.Tool) {
+    public static createBlockModel(json: IBlockRawData, index: number): BlockModel {
+        if (json.blockType === 'tool') {
             return new BlockToolModel(json, index + 1);
         } else {
             const block = new BlockModel(json, index + 1);
@@ -225,7 +210,7 @@ export class CompareUtils {
      * @public
      * @static
      */
-    public static createToolModel(json: any, index: number): BlockModel {
+    public static createToolModel(json: IBlockRawData, index: number): BlockModel {
         const block = new BlockModel(json, index + 1);
         if (Array.isArray(json.children)) {
             for (let i = 0; i < json.children.length; i++) {

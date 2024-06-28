@@ -1,18 +1,7 @@
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IModel } from '../interfaces/model.interface.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { IWeightModel, IWeightTreeModel } from '../interfaces/weight-model.interface.js';
-import { BlockModel } from '../models/block.model.js';
-import { DocumentModel } from '../models/document.model.js';
-import { FieldModel } from '../models/field.model.js';
-import { RecordModel } from '../models/record.model.js';
-import { BlocksRate } from '../rates/blocks-rate.js';
-import { DocumentsRate } from '../rates/documents-rate.js';
-import { RecordRate } from '../rates/record-rate.js';
-import { FieldsRate } from '../rates/fields-rate.js';
-import { ObjectRate } from '../rates/object-rate.js';
-import { Status } from '../types/status.type.js';
+import { CompareOptions, IModel, IRateMap, IRate, IWeightModel, IWeightTreeModel } from '../interfaces/index.js';
+import { BlockModel, DocumentModel, FieldModel, RecordModel } from '../models/index.js';
+import { BlocksRate, DocumentsRate, RecordRate, FieldsRate, ObjectRate } from '../rates/index.js';
+import { Status } from '../types/index.js';
 import { MergeUtils } from './merge-utils.js';
 
 /**

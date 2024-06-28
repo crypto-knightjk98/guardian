@@ -1,8 +1,7 @@
-import { CompareOptions, IIdLvl } from '../interfaces/compare-options.interface.js';
 import { FieldModel } from './field.model.js';
 import { SchemaDocumentModel } from './schema-document.model.js';
-import { Policy, PolicyTool, Schema as SchemaCollection } from '@guardian/common';
-import { HashUtils } from '../utils/hash-utils.js';
+import { CompareOptions, IIdLvl, IPolicyRawData, ISchemaRawData, IToolRawData } from '../interfaces/index.js';
+import { Hash3 } from '../hash/utils.js';
 
 /**
  * Schema Model
@@ -104,7 +103,7 @@ export class SchemaModel {
     private readonly _compareMap: Map<string, number> = new Map();
 
     constructor(
-        schema: SchemaCollection,
+        schema: ISchemaRawData,
         options: CompareOptions
     ) {
         this.options = options;
@@ -142,16 +141,6 @@ export class SchemaModel {
         }
     }
 
-    public static from(data: any, options: CompareOptions): SchemaModel {
-        return new SchemaModel({
-            id: data.$id,
-            name: data.title,
-            description: data.description,
-            iri: data.$id,
-            document: data
-        } as any, options);
-    }
-
     /**
      * Convert class to object
      * @public
@@ -176,9 +165,9 @@ export class SchemaModel {
      * @public
      */
     public update(options: CompareOptions): void {
-        const hashUtils: HashUtils = new HashUtils();
+        const hashUtils = new Hash3();
 
-        hashUtils.reset();
+        hashUtils.clear();
         hashUtils.add(this.name || '');
         hashUtils.add(this.description || '');
         if (options.idLvl === IIdLvl.All) {
@@ -191,7 +180,7 @@ export class SchemaModel {
         }
         this._weight = hashUtils.result();
 
-        hashUtils.reset();
+        hashUtils.clear();
         if (this.document) {
             hashUtils.add(this.document.hash(options));
         }
@@ -212,7 +201,7 @@ export class SchemaModel {
      * @param policy
      * @public
      */
-    public setPolicy(policy: Policy): SchemaModel {
+    public setPolicy(policy: IPolicyRawData): SchemaModel {
         this._policyName = policy?.name;
         return this;
     }
@@ -222,7 +211,7 @@ export class SchemaModel {
      * @param tool
      * @public
      */
-    public setTool(tool: PolicyTool): SchemaModel {
+    public setTool(tool: IToolRawData): SchemaModel {
         this._toolName = tool?.name;
         return this;
     }
@@ -285,5 +274,36 @@ export class SchemaModel {
             version: this.version,
             iri: this.iri
         };
+    }
+
+    public static from(data: any, options: CompareOptions): SchemaModel {
+        return new SchemaModel({
+            id: data.$id,
+            name: data.title,
+            description: data.description,
+            iri: data.$id,
+            document: data
+        } as any, options);
+    }
+
+    /**
+     * Create model
+     * @param policy
+     * @param options
+     * @public
+     * @static
+     */
+    public static fromEntity(
+        schema: ISchemaRawData,
+        policy: IPolicyRawData,
+        options: CompareOptions
+    ): SchemaModel {
+        if (!schema) {
+            throw new Error('Unknown schema');
+        }
+        const schemaModel = new SchemaModel(schema, options);
+        schemaModel.setPolicy(policy);
+        schemaModel.update(options);
+        return schemaModel;
     }
 }

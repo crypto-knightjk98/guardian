@@ -1,11 +1,7 @@
-import { Status } from '../types/status.type.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { PropertyModel } from '../models/property.model.js';
+import { Status } from '../types/index.js';
+import { PropertyModel } from '../models/index.js';
 import { CompareUtils } from '../utils/utils.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
-import { IRateTable } from '../interfaces/rate-table.interface.js';
-import { IProperties } from '../interfaces/properties.interface.js';
+import { IRate, CompareOptions, IRateMap, IRateTable, IProperties } from '../interfaces/index.js';
 
 /**
  * Calculates the difference between two Properties

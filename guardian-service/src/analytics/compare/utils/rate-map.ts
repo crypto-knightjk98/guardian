@@ -1,4 +1,4 @@
-import { IRateMap } from '../interfaces/rate-map.interface.js';
+import { IRateMap } from '../interfaces/index.js';
 import { CompareUtils } from './utils.js';
 
 /**

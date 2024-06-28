@@ -1,5 +1,5 @@
-import { Status } from '../types/status.type.js';
-import { EventModel } from '../models/event.model.js';
+import { Status } from '../types/index.js';
+import { EventModel } from '../models/index.js';
 import { Rate } from './rate.js';
 
 /**

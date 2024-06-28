@@ -1,7 +1,6 @@
 /**
  * Rate Table
  */
-
 export interface IRateTable<T> {
     /**
      * Type

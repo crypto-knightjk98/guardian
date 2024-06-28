@@ -1,11 +1,8 @@
-import MurmurHash3 from 'imurmurhash';
-import { CompareOptions, IIdLvl, IPropertiesLvl } from '../interfaces/compare-options.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
-import { PropertyType } from '../types/property.type.js';
-import { WeightType } from '../types/weight.type.js';
+import { CompareOptions, IIdLvl, IPropertiesLvl, IKeyMap, IWeightModel } from '../interfaces/index.js';
+import { PropertyType, WeightType } from '../types/index.js';
 import { AnyPropertyModel, ArrayPropertyModel, PropertyModel, UUIDPropertyModel } from './property.model.js';
 import { SchemaDocumentModel } from './schema-document.model.js';
+import { Hash3 } from '../hash/utils.js';
 
 /**
  * Field Model
@@ -258,49 +255,49 @@ export class FieldModel implements IWeightModel {
         const weights = [];
         const weightMap = {};
 
-        let hashState: any;
+        const hashState = new Hash3();
 
         if (options.propLvl) {
-            hashState = MurmurHash3();
-            hashState.hash(this.name);
-            const weight = String(hashState.result());
+            hashState.clear();
+            hashState.add(this.name);
+            const weight = hashState.result();
             weights.push(weight);
             weightMap[WeightType.SCHEMA_LVL_0] = weight;
         }
 
         if (options.propLvl !== IPropertiesLvl.None) {
-            hashState = MurmurHash3();
-            hashState.hash(this.description);
-            const weight = String(hashState.result());
+            hashState.clear();
+            hashState.add(this.description);
+            const weight = hashState.result();
             weights.push(weight);
             weightMap[WeightType.SCHEMA_LVL_1] = weight;
         }
 
         if (options.propLvl !== IPropertiesLvl.None) {
-            hashState = MurmurHash3();
-            hashState.hash(this.description);
+            hashState.clear();
+            hashState.add(this.description);
             if (!this.isRef && options.idLvl === IIdLvl.All) {
-                hashState.hash(this.type);
+                hashState.add(this.type);
             }
-            const weight = String(hashState.result());
+            const weight = hashState.result();
             weights.push(weight);
             weightMap[WeightType.SCHEMA_LVL_2] = weight;
         }
 
         if (options.propLvl !== IPropertiesLvl.None && options.idLvl === IIdLvl.All) {
-            hashState = MurmurHash3();
-            hashState.hash(this.name + this.description);
+            hashState.clear();
+            hashState.add(this.name + this.description);
             if (!this.isRef) {
-                hashState.hash(this.type);
+                hashState.add(this.type);
             }
-            const weight = String(hashState.result());
+            const weight = hashState.result();
             weights.push(weight);
             weightMap[WeightType.SCHEMA_LVL_3] = weight;
         }
 
         if (options.propLvl !== IPropertiesLvl.None) {
-            hashState = MurmurHash3();
-            hashState.hash(
+            hashState.clear();
+            hashState.add(
                 this.name +
                 this.title +
                 this.description +
@@ -317,14 +314,14 @@ export class FieldModel implements IWeightModel {
                 this.condition
             );
             if (!this.isRef && options.idLvl === IIdLvl.All) {
-                hashState.hash(this.type);
+                hashState.add(this.type);
             }
             if (Array.isArray(this.enum)) {
                 for (const i of this.enum) {
-                    hashState.hash(i);
+                    hashState.add(i);
                 }
             }
-            const weight = String(hashState.result());
+            const weight = hashState.result();
             weights.push(weight);
             weightMap[WeightType.SCHEMA_LVL_4] = weight;
         }

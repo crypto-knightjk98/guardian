@@ -1,5 +1,5 @@
-import { Status } from '../types/status.type.js';
-import { ArtifactModel } from '../models/artifact.model.js';
+import { Status } from '../types/index.js';
+import { ArtifactModel } from '../models/index.js';
 import { Rate } from './rate.js';
 
 /**

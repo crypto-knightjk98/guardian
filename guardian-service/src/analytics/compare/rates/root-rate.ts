@@ -1,7 +1,6 @@
-import { Status } from '../types/status.type.js';
-import { IRate } from '../interfaces/rate.interface.js';
+import { Status } from '../types/index.js';
+import { IRate, IModel } from '../interfaces/index.js';
 import { Rate } from './rate.js';
-import { IModel } from '../interfaces/model.interface.js';
 
 /**
  * Root rate

@@ -1,19 +1,9 @@
-import { DatabaseServer, IRecordResult } from '@guardian/common';
-import { CSV } from '../../table/csv.js';
-import { ReportTable } from '../../table/report-table.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { ICompareResult } from '../interfaces/compare-result.interface.js';
-import { IMultiCompareResult } from '../interfaces/multi-compare-result.interface.js';
-import { IReportTable } from '../interfaces/report-table.interface.js';
-import { DocumentModel, VcDocumentModel, VpDocumentModel } from '../models/document.model.js';
-import { SchemaModel } from '../models/schema.model.js';
-import { DocumentsRate } from '../rates/documents-rate.js';
-import { ComparePolicyUtils } from '../utils/compare-policy-utils.js';
-import { MultiCompareUtils } from '../utils/multi-compare-utils.js';
-import { CompareUtils } from '../utils/utils.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { RecordModel } from '../models/record.model.js';
-import { RecordRate } from '../rates/record-rate.js';
+
+import { ReportTable, CSV } from '../table/index.js';
+import { RecordModel } from '../models/index.js';
+import { ComparePolicyUtils, MultiCompareUtils, CompareUtils } from '../utils/index.js';
+import { RecordRate, DocumentsRate } from '../rates/index.js';
+import { CompareOptions, ICompareResult, IMultiCompareResult, IReportTable, IRate } from '../interfaces/index.js';
 
 /**
  * Component for comparing two record
@@ -369,100 +359,5 @@ export class RecordComparator {
             return Math.floor(total / (rates.length - 1));
         }
         return 100;
-    }
-
-    /**
-     * Create document model
-     * @param cacheDocuments
-     * @param cacheSchemas
-     * @param id
-     * @param options
-     * @private
-     * @static
-     */
-    private static async loadSchemas(
-        document: DocumentModel,
-        cacheSchemas: Map<string, SchemaModel>,
-        options: CompareOptions
-    ): Promise<SchemaModel[]> {
-        const schemaModels: SchemaModel[] = [];
-        const schemasIds = document.getSchemas();
-        for (const schemasId of schemasIds) {
-            let iri = schemasId?.replace('schema#', '#');
-            iri = schemasId?.replace('schema:', '#');
-            if (cacheSchemas.has(schemasId)) {
-                const schemaModel = cacheSchemas.get(schemasId);
-                if (schemaModel) {
-                    schemaModels.push(schemaModel);
-                }
-            } else if (cacheSchemas.has(iri)) {
-                const schemaModel = cacheSchemas.get(iri);
-                if (schemaModel) {
-                    schemaModels.push(schemaModel);
-                }
-            } else {
-                const schema = (schemasId.startsWith('schema#') || schemasId.startsWith('schema:')) ?
-                    await DatabaseServer.getSchema({ iri }) :
-                    await DatabaseServer.getSchema({ contextURL: schemasId });
-                if (schema) {
-                    const schemaModel = new SchemaModel(schema, options);
-                    schemaModel.update(options);
-                    schemaModels.push(schemaModel);
-                    cacheSchemas.set(schemasId, schemaModel);
-                } else {
-                    cacheSchemas.set(schemasId, null);
-                }
-            }
-        }
-        return schemaModels;
-    }
-
-    /**
-     * Create policy model
-     * @param documents
-     * @param options
-     * @public
-     * @static
-     */
-    public static async createModel(documents: IRecordResult[], options: CompareOptions): Promise<RecordModel> {
-        const model = new RecordModel(options);
-        model.setDocuments(documents);
-
-        const children: DocumentModel[] = [];
-        const cacheSchemas = new Map<string, SchemaModel>();
-        for (const document of documents) {
-            if (document.type === 'schema') {
-                const schemaModel = SchemaModel.from(document.document, options);
-                schemaModel.update(options);
-                cacheSchemas.set(document.id, schemaModel);
-            }
-        }
-        for (let index = 0; index < documents.length; index++) {
-            const document = documents[index];
-            if (document.type === 'vc') {
-                const child = VcDocumentModel.from(document.document, options);
-                const schemaModels = await RecordComparator.loadSchemas(child, cacheSchemas, options);
-                child.setAttributes(index);
-                child.setRelationships([]);
-                child.setSchemas(schemaModels);
-                child.update(options);
-                children.push(child);
-            }
-            if (document.type === 'vp') {
-                const child = VpDocumentModel.from(document.document, options);
-                const schemaModels = await RecordComparator.loadSchemas(child, cacheSchemas, options);
-                child.setAttributes(index);
-                child.setRelationships([]);
-                child.setSchemas(schemaModels);
-                child.update(options);
-                children.push(child);
-            }
-        }
-        model.setChildren(children);
-
-        //Compare
-        model.update(options);
-
-        return model;
     }
 }

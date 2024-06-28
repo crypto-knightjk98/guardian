@@ -1,13 +1,10 @@
-import { VcDocument, VpDocument } from '@guardian/common';
-import { CompareOptions, IChildrenLvl } from '../interfaces/compare-options.interface.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
-import { WeightType } from '../types/weight.type.js';
-import { CompareUtils } from '../utils/utils.js';
+import { CompareOptions, IChildrenLvl, IWeightModel, IKeyMap, IVcDocument, IVpDocument } from '../interfaces/index.js';
+import { CompareUtils } from '../utils/index.js';
+import { Hash3 } from '../hash/utils.js';
+import { WeightType } from '../types/index.js';
 import { SchemaModel } from './schema.model.js';
 import { DocumentFieldsModel } from './document-fields.model.js';
 import { PropertyModel } from './property.model.js';
-import { HashUtils } from '../utils/hash-utils.js';
 import { PropertiesModel } from './properties.model.js';
 
 /**
@@ -164,7 +161,7 @@ export class DocumentModel implements IWeightModel {
 
     constructor(
         type: DocumentType,
-        document: VcDocument | VpDocument,
+        document: IVcDocument | IVpDocument,
         options: CompareOptions
     ) {
         this.type = type;
@@ -225,7 +222,7 @@ export class DocumentModel implements IWeightModel {
     public update(options: CompareOptions): DocumentModel {
         const weights = [];
         const weightMap = {};
-        const hashUtils: HashUtils = new HashUtils();
+        const hashUtils = new Hash3();
 
         let _hash = '0';
         let _hashSchemas = '0';
@@ -241,7 +238,7 @@ export class DocumentModel implements IWeightModel {
         }
 
         if (this._schemas) {
-            hashUtils.reset();
+            hashUtils.clear();
             for (const schema of this._schemas) {
                 hashUtils.add(String(schema.hash(options)));
             }
@@ -249,7 +246,7 @@ export class DocumentModel implements IWeightModel {
         }
 
         if (this._relationships) {
-            hashUtils.reset();
+            hashUtils.clear();
             hashUtils.add(_hashSchemas);
             for (const child of this._relationships) {
                 hashUtils.add(String(child._hash));
@@ -258,13 +255,13 @@ export class DocumentModel implements IWeightModel {
         }
 
         if (this._relationships) {
-            hashUtils.reset();
+            hashUtils.clear();
             for (const child of this._relationships) {
                 hashUtils.add(child.type);
             }
             _children1 = hashUtils.result();
 
-            hashUtils.reset();
+            hashUtils.clear();
             for (const child of this._relationships) {
                 hashUtils.add(child.getWeight(WeightType.CHILD_LVL_2));
             }
@@ -272,7 +269,7 @@ export class DocumentModel implements IWeightModel {
         }
 
         if (this._document) {
-            hashUtils.reset();
+            hashUtils.clear();
             hashUtils.add(this._document.hash(options));
             _document = hashUtils.result();
         }
@@ -504,7 +501,7 @@ export class DocumentModel implements IWeightModel {
  * VC Document Model
  */
 export class VcDocumentModel extends DocumentModel {
-    constructor(vc: VcDocument, options: CompareOptions) {
+    constructor(vc: IVcDocument, options: CompareOptions) {
         super(DocumentType.VC, vc, options);
 
         this._relationshipIds = [];
@@ -529,7 +526,7 @@ export class VcDocumentModel extends DocumentModel {
  * VP Document Model
  */
 export class VpDocumentModel extends DocumentModel {
-    constructor(vp: VpDocument, options: CompareOptions) {
+    constructor(vp: IVpDocument, options: CompareOptions) {
         super(DocumentType.VP, vp, options);
 
         this._relationshipIds = [];

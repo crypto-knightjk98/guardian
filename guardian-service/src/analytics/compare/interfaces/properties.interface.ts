@@ -1,4 +1,4 @@
-import { PropertyType } from '../types/property.type.js';
+import { PropertyType } from '../types/index.js';
 
 /**
  * Properties model interface

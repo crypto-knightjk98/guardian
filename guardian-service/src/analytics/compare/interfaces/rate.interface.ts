@@ -1,5 +1,5 @@
-import { Status } from '../types/status.type.js';
 import { CompareOptions } from './compare-options.interface.js';
+import { Status } from '../types/index.js';
 
 /**
  * Rate Model interface

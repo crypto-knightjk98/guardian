@@ -1,10 +1,8 @@
 import { FieldModel } from './field.model.js';
 import { ConditionModel } from './condition.model.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import MurmurHash3 from 'imurmurhash';
+import { CompareOptions, ISchemaDocument } from '../interfaces/index.js';
 import { ComparePolicyUtils } from '../utils/compare-policy-utils.js';
-import { ISchemaDocument } from '@guardian/interfaces';
-
+import { Hash3 } from '../hash/utils.js';
 /**
  * Schema Model
  */
@@ -150,12 +148,12 @@ export class SchemaDocumentModel {
      * @public
      */
     public update(options: CompareOptions): void {
-        const hashState = MurmurHash3();
+        const hashState = new Hash3();
         for (const field of this.fields) {
             field.update(options);
             hashState.hash(field.hash(options));
         }
-        this._weight = String(hashState.result());
+        this._weight = hashState.result();
     }
 
     /**

@@ -1,12 +1,9 @@
-import MurmurHash3 from 'imurmurhash';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
+import { CompareOptions, IKeyMap, IWeightModel, IWeightItem } from '../interfaces/index.js';
 import { PropertyType } from '../types/property.type.js';
 import { WeightType } from '../types/weight.type.js';
 import { PropertiesModel } from './properties.model.js';
 import { PropertyModel } from './property.model.js';
-import { IWeightItem } from '../interfaces/weight-item.interface.js';
+import { Hash3 } from '../hash/utils.js';
 
 /**
  * Topic Model
@@ -64,13 +61,13 @@ export class TopicModel implements IWeightModel {
         let hashState: any;
         let weight: string;
 
-        hashState = MurmurHash3();
+        hashState = new Hash3();
         hashState.hash(this.name);
         weight = String(hashState.result());
         weights.push(weight);
         weightMap[WeightType.TOPIC_LVL_0] = weight;
 
-        hashState = MurmurHash3();
+        hashState = new Hash3();
         hashState.hash(this.name);
         hashState.hash(this._prop.hash(options));
         weight = String(hashState.result());

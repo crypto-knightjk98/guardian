@@ -1,7 +1,5 @@
-import { Artifact } from '@guardian/common';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import MurmurHash3 from 'imurmurhash';
-import * as crypto from 'crypto';
+import { CompareOptions, IArtifactRawData } from '../interfaces/index.js';
+import { Hash3, Sha256 } from '../hash/utils.js';
 
 /**
  * File Model
@@ -31,14 +29,10 @@ export class FileModel {
      */
     private readonly options: CompareOptions;
 
-    constructor(artifact: Artifact, buffer: Buffer, options: CompareOptions) {
+    constructor(raw: IArtifactRawData, options: CompareOptions) {
         this.options = options;
-        this.uuid = artifact.uuid;
-        this.data = crypto
-            .createHash('sha256')
-            .update(buffer || '')
-            .digest()
-            .toString();
+        this.uuid = raw.uuid;
+        this.data = Sha256.hash(raw.data);
         this.update(this.options);
     }
 
@@ -80,9 +74,28 @@ export class FileModel {
      * @public
      */
     public update(options: CompareOptions): void {
-        const hashState = MurmurHash3();
-        hashState.hash(String(this.uuid));
-        hashState.hash(String(this.data));
-        this._weight = String(hashState.result());
+        const hashState = new Hash3();
+        hashState.add(String(this.uuid));
+        hashState.add(String(this.data));
+        this._weight = hashState.result();
+    }
+
+    /**
+     * Create model
+     * @param raw
+     * @param options
+     * @public
+     * @static
+     */
+    public static fromEntity(
+        raw: IArtifactRawData,
+        options: CompareOptions
+    ): FileModel {
+        if (!raw) {
+            throw new Error('Unknown artifact');
+        }
+        const artifactsModel = new FileModel(raw, options);
+        artifactsModel.update(options);
+        return artifactsModel;
     }
 }

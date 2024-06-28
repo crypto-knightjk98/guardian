@@ -1,18 +1,8 @@
-import { DatabaseServer } from '@guardian/common';
-import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/compare-options.interface.js';
-import { ToolModel } from '../models/tool.model.js';
-import { SchemaModel } from '../models/schema.model.js';
-import { ICompareResult } from '../interfaces/compare-result.interface.js';
-import { IMultiCompareResult } from '../interfaces/multi-compare-result.interface.js';
-import { FileModel } from '../models/file.model.js';
-import { ReportTable } from '../../table/report-table.js';
-import { ComparePolicyUtils } from '../utils/compare-policy-utils.js';
-import { BlocksRate } from '../rates/blocks-rate.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { CompareUtils } from '../utils/utils.js';
-import { CSV } from '../../table/csv.js';
-import { IReportTable } from '../interfaces/report-table.interface.js';
-import { MultiCompareUtils } from '../utils/multi-compare-utils.js';
+import { ToolModel } from '../models/index.js';
+import { BlocksRate } from '../rates/index.js';
+import { ComparePolicyUtils, CompareUtils, MultiCompareUtils } from '../utils/index.js';
+import { IReportTable, IRate, ICompareResult, IMultiCompareResult, CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/index.js';
+import { ReportTable, CSV } from '../table/index.js';
 
 /**
  * Component for comparing tools
@@ -493,51 +483,5 @@ export class ToolComparator {
             table = this.rateToTable(child, table, lvl + 1);
         }
         return table;
-    }
-
-    /**
-     * Create tool model
-     * @param toolId
-     * @param options
-     * @public
-     * @static
-     */
-    public static async createModelById(toolId: string, options: CompareOptions): Promise<ToolModel> {
-        //Tool
-        const tool = await DatabaseServer.getToolById(toolId);
-
-        if (!tool) {
-            throw new Error('Unknown tool');
-        }
-
-        const toolModel = new ToolModel(tool, options);
-
-        //Schemas
-        const schemas = await DatabaseServer.getSchemas({ topicId: tool.topicId });
-
-        const schemaModels: SchemaModel[] = [];
-        for (const schema of schemas) {
-            const m = new SchemaModel(schema, options);
-            m.setTool(tool);
-            m.update(options);
-            schemaModels.push(m);
-        }
-        toolModel.setSchemas(schemaModels);
-
-        //Artifacts
-        const files = await DatabaseServer.getArtifacts({ toolId });
-        const artifactsModels: FileModel[] = [];
-        for (const file of files) {
-            const data = await DatabaseServer.getArtifactFileByUUID(file.uuid);
-            const f = new FileModel(file, data, options);
-            f.update(options);
-            artifactsModels.push(f);
-        }
-        toolModel.setArtifacts(artifactsModels);
-
-        //Compare
-        toolModel.update();
-
-        return toolModel;
     }
 }

@@ -1,8 +1,5 @@
-import { Status } from '../types/status.type.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IModel } from '../interfaces/model.interface.js';
-import { IRateTable } from '../interfaces/rate-table.interface.js';
+import { Status } from '../types/index.js';
+import { IRate, CompareOptions, IModel, IRateTable } from '../interfaces/index.js';
 
 /**
  * Calculates the difference between two objects

@@ -1,5 +1,4 @@
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
+import { IKeyMap, CompareOptions } from '../interfaces/index.js';
 import { AnyPropertyModel, ArrayPropertyModel, ObjectPropertyModel, PropertyModel, SchemaPropertyModel, TokenPropertyModel } from './property.model.js';
 import { PropertyType } from '../types/property.type.js';
 import { SchemaModel } from './schema.model.js';
@@ -16,7 +15,7 @@ export class PropertiesModel {
     private readonly list: PropertyModel<any>[];
 
     constructor(json: any) {
-        if(json && typeof json === 'object') {
+        if (json && typeof json === 'object') {
             this.list = PropertiesModel.createPropList(json);
         } else {
             this.list = [];

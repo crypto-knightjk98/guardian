@@ -1,5 +1,5 @@
 import { CompareOptions, IIdLvl, IKeyLvl, IPropertiesLvl } from '../interfaces/compare-options.interface.js';
-import { IProperties } from '../interfaces/properties.interface.js';
+import { IProperties } from '../interfaces/index.js';
 import { PropertyType } from '../types/property.type.js';
 import { SchemaModel } from './schema.model.js';
 import { TokenModel } from './token.model.js';

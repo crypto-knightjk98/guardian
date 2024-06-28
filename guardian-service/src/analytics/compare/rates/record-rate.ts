@@ -1,8 +1,7 @@
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IRate } from '../interfaces/rate.interface.js';
+import { CompareOptions, IRate } from '../interfaces/index.js';
 import { Rate } from './rate.js';
 import { DocumentsRate } from './documents-rate.js';
-import { RecordModel } from '../models/record.model.js';
+import { RecordModel } from '../models/index.js';
 
 /**
  * Calculates the difference between two Documents

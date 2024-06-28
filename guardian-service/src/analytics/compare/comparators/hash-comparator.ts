@@ -1,13 +1,6 @@
-import { Logger, Policy } from '@guardian/common';
-import { PolicyModel } from '../models/policy.model.js';
-import { SchemaModel } from '../models/schema.model.js';
-import { TokenModel } from '../models/token.model.js';
-import { FileModel } from '../models/file.model.js';
-import { IWeightBlock } from '../interfaces/weight-block.interface.js';
-import { IWeightItem } from '../interfaces/weight-item.interface.js';
-import { CompareUtils } from '../utils/utils.js';
-import { PolicyComparator } from './policy-comparator.js';
-import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/compare-options.interface.js';
+import { PolicyModel, SchemaModel, TokenModel, FileModel } from '../models/index.js';
+import { IWeightBlock, IWeightItem, IPolicyData, CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/index.js';
+import { CompareUtils } from '../utils/index.js';
 
 /**
  * Weight Types
@@ -23,6 +16,14 @@ enum WeightIndex {
     PROP = 3,
     //type
     TYPE = 4
+}
+
+/**
+ * Weight Types
+ */
+interface IPolicy {
+    hash: string,
+    hashMap: any
 }
 
 /**
@@ -48,63 +49,58 @@ export class HashComparator {
      * @public
      * @static
      */
-    public static async createModelByFile(file: any): Promise<PolicyModel> {
-        try {
-            if (!file) {
-                throw new Error('Invalid file');
-            }
-
-            const { policy, schemas, tokens, artifacts } = file;
-
-            //Policy
-            const policyModel = new PolicyModel(policy, HashComparator.options);
-
-            //Schemas
-            const schemaModels = schemas.map(schema => {
-                const m = new SchemaModel(schema, HashComparator.options);
-                m.setPolicy(policy);
-                m.update(HashComparator.options);
-                return m;
-            });
-
-            policyModel.setSchemas(schemaModels);
-
-            //Tokens
-            const tokenModels = tokens.map(row => {
-                const token: any = {
-                    tokenId: row.tokenId,
-                    tokenName: row.tokenName,
-                    tokenSymbol: row.tokenSymbol,
-                    tokenType: row.tokenType,
-                    decimals: row.decimals,
-                    initialSupply: row.initialSupply,
-                    enableAdmin: !!(row.enableAdmin || row.adminKey),
-                    enableFreeze: !!(row.enableFreeze || row.freezeKey),
-                    enableKYC: !!(row.enableKYC || row.kycKey),
-                    enableWipe: !!(row.enableWipe || row.wipeKey),
-                }
-                const t = new TokenModel(token, HashComparator.options);
-                t.update(HashComparator.options);
-                return t;
-            });
-            policyModel.setTokens(tokenModels);
-
-            //Artifacts
-            const artifactsModels = artifacts.map(artifact => {
-                const f = new FileModel(artifact, artifact.data, HashComparator.options);
-                f.update(HashComparator.options);
-                return f;
-            });
-            policyModel.setArtifacts(artifactsModels);
-
-            //Compare
-            policyModel.update();
-
-            return policyModel;
-        } catch (error) {
-            new Logger().error(error, ['GUARDIAN_SERVICE, HASH']);
-            return null;
+    public static async createModelByFile(file: IPolicyData): Promise<PolicyModel> {
+        if (!file) {
+            throw new Error('Invalid file');
         }
+
+        const { policy, schemas, tokens, artifacts } = file;
+
+        //Policy
+        const policyModel = new PolicyModel(policy, HashComparator.options);
+
+        //Schemas
+        const schemaModels = schemas.map(schema => {
+            const m = new SchemaModel(schema, HashComparator.options);
+            m.setPolicy(policy);
+            m.update(HashComparator.options);
+            return m;
+        });
+
+        policyModel.setSchemas(schemaModels);
+
+        //Tokens
+        const tokenModels = tokens.map(row => {
+            const token: any = {
+                tokenId: row.tokenId,
+                tokenName: row.tokenName,
+                tokenSymbol: row.tokenSymbol,
+                tokenType: row.tokenType,
+                decimals: row.decimals,
+                initialSupply: row.initialSupply,
+                enableAdmin: !!(row.enableAdmin || row.adminKey),
+                enableFreeze: !!(row.enableFreeze || row.freezeKey),
+                enableKYC: !!(row.enableKYC || row.kycKey),
+                enableWipe: !!(row.enableWipe || row.wipeKey),
+            }
+            const t = new TokenModel(token, HashComparator.options);
+            t.update(HashComparator.options);
+            return t;
+        });
+        policyModel.setTokens(tokenModels);
+
+        //Artifacts
+        const artifactsModels = artifacts.map(artifact => {
+            const f = new FileModel(artifact, HashComparator.options);
+            f.update(HashComparator.options);
+            return f;
+        });
+        policyModel.setArtifacts(artifactsModels);
+
+        //Compare
+        policyModel.update();
+
+        return policyModel;
     }
 
     /**
@@ -145,36 +141,26 @@ export class HashComparator {
      * @static
      */
     public static createHash(policy: PolicyModel): string {
-        try {
-            if (!policy) {
-                return null;
-            }
-            const json = HashComparator.createTree(policy);
-            return CompareUtils.sha256(JSON.stringify(json));
-        } catch (error) {
-            new Logger().error(error, ['GUARDIAN_SERVICE, HASH']);
+        if (!policy) {
             return null;
         }
+        const json = HashComparator.createTree(policy);
+        return CompareUtils.sha256(JSON.stringify(json));
     }
 
     /**
-     * Create and save policy hash
-     * @param policy
+     * Create policy hash
+     * @param raw
      * @public
      * @static
      */
-    public static async saveHashMap(policy: Policy): Promise<Policy> {
-        try {
-            const compareModel = await PolicyComparator.createModelById(policy.id.toString(), HashComparator.options);
-            const tree = HashComparator.createTree(compareModel);
-            const hash = CompareUtils.sha256(JSON.stringify(tree));
-            policy.hash = hash;
-            policy.hashMap = tree;
-            return policy;
-        } catch (error) {
-            new Logger().error(error, ['GUARDIAN_SERVICE, HASH']);
-            return policy;
+    public static async createHashMap(policy: PolicyModel) {
+        if (!policy) {
+            return { hash: null, hashMap: null };
         }
+        const tree = HashComparator.createTree(policy);
+        const hash = CompareUtils.sha256(JSON.stringify(tree));
+        return { hash, hashMap: tree };
     }
 
     /**
@@ -184,48 +170,42 @@ export class HashComparator {
      * @public
      * @static
      */
-    public static compare(policy1: Policy, policy2: Policy): number {
-        try {
-
-            if (!policy1 || !policy1.hashMap) {
-                return 0;
-            }
-            if (!policy2 || !policy2.hashMap) {
-                return 0;
-            }
-
-            if (policy1.hash === policy2.hash) {
-                return 100;
-            }
-
-            const roles = HashComparator.compareArray(policy1.hashMap.roles, policy2.hashMap.roles);
-            const groups = HashComparator.compareArray(policy1.hashMap.groups, policy2.hashMap.groups);
-            const topics = HashComparator.compareArray(policy1.hashMap.topics, policy2.hashMap.topics);
-            const tokens = HashComparator.compareArray(policy1.hashMap.tokens, policy2.hashMap.tokens);
-
-            const tree = HashComparator.compareTree(policy1.hashMap.tree, policy2.hashMap.tree);
-
-            const k = [
-                HashComparator.arrayFactor(2, policy1.hashMap.roles, policy2.hashMap.roles),
-                HashComparator.arrayFactor(2, policy1.hashMap.groups, policy2.hashMap.groups),
-                HashComparator.arrayFactor(1, policy1.hashMap.topics, policy2.hashMap.topics),
-                HashComparator.arrayFactor(1, policy1.hashMap.tokens, policy2.hashMap.tokens),
-                HashComparator.treeFactor(14, policy1.hashMap.tree, policy2.hashMap.tree)
-            ];
-
-            const rate = Math.round((
-                (k[0] * roles) +
-                (k[1] * groups) +
-                (k[2] * topics) +
-                (k[3] * tokens) +
-                (k[4] * tree)
-            ) / (k[0] + k[1] + k[2] + k[3] + k[4]));
-
-            return rate;
-        } catch (error) {
-            new Logger().error(error, ['GUARDIAN_SERVICE, HASH']);
+    public static compare(policy1: IPolicy, policy2: IPolicy): number {
+        if (!policy1 || !policy1.hashMap) {
             return 0;
         }
+        if (!policy2 || !policy2.hashMap) {
+            return 0;
+        }
+
+        if (policy1.hash === policy2.hash) {
+            return 100;
+        }
+
+        const roles = HashComparator.compareArray(policy1.hashMap.roles, policy2.hashMap.roles);
+        const groups = HashComparator.compareArray(policy1.hashMap.groups, policy2.hashMap.groups);
+        const topics = HashComparator.compareArray(policy1.hashMap.topics, policy2.hashMap.topics);
+        const tokens = HashComparator.compareArray(policy1.hashMap.tokens, policy2.hashMap.tokens);
+
+        const tree = HashComparator.compareTree(policy1.hashMap.tree, policy2.hashMap.tree);
+
+        const k = [
+            HashComparator.arrayFactor(2, policy1.hashMap.roles, policy2.hashMap.roles),
+            HashComparator.arrayFactor(2, policy1.hashMap.groups, policy2.hashMap.groups),
+            HashComparator.arrayFactor(1, policy1.hashMap.topics, policy2.hashMap.topics),
+            HashComparator.arrayFactor(1, policy1.hashMap.tokens, policy2.hashMap.tokens),
+            HashComparator.treeFactor(14, policy1.hashMap.tree, policy2.hashMap.tree)
+        ];
+
+        const rate = Math.round((
+            (k[0] * roles) +
+            (k[1] * groups) +
+            (k[2] * topics) +
+            (k[3] * tokens) +
+            (k[4] * tree)
+        ) / (k[0] + k[1] + k[2] + k[3] + k[4]));
+
+        return rate;
     }
 
     /**

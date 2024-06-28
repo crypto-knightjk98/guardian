@@ -1,15 +1,9 @@
-import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl } from '../interfaces/compare-options.interface.js';
-import { ReportTable } from '../../table/report-table.js';
-import { Status } from '../types/status.type.js';
-import { SchemaModel } from '../models/schema.model.js';
-import { FieldModel } from '../models/field.model.js';
-import { FieldsRate } from '../rates/fields-rate.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { ICompareResult } from '../interfaces/compare-result.interface.js';
-import { MergeUtils } from '../utils/merge-utils.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
-import { CSV } from '../../table/csv.js';
-import { CompareUtils } from '../utils/utils.js';
+import { CompareOptions, IChildrenLvl, IEventsLvl, IIdLvl, IKeyLvl, IPropertiesLvl, IRefLvl, IRate, ICompareResult, IRateMap } from '../interfaces/index.js';
+import { Status } from '../types/index.js';
+import { SchemaModel, FieldModel } from '../models/index.js';
+import { FieldsRate } from '../rates/index.js';
+import { MergeUtils, CompareUtils } from '../utils/index.js';
+import { ReportTable, CSV } from '../table/index.js';
 
 /**
  * Component for comparing two schemas

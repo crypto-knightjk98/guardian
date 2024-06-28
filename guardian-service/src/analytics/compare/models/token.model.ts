@@ -1,7 +1,5 @@
-import { Token } from '@guardian/common';
-import { CompareOptions, IIdLvl } from '../interfaces/compare-options.interface.js';
-import MurmurHash3 from 'imurmurhash';
-import { IWeightItem } from '../interfaces/weight-item.interface.js';
+import { CompareOptions, IIdLvl, IWeightItem, ITokenRawData } from '../interfaces/index.js';
+import { Hash3 } from '../hash/utils.js';
 
 /**
  * Token Model
@@ -85,7 +83,7 @@ export class TokenModel {
      */
     private readonly options: CompareOptions;
 
-    constructor(token: Token, options: CompareOptions) {
+    constructor(token: ITokenRawData, options: CompareOptions) {
         this.options = options;
         this.id = token.id;
         this.tokenId = token.tokenId;
@@ -155,7 +153,7 @@ export class TokenModel {
      * @public
      */
     public update(options: CompareOptions): void {
-        const hashState = MurmurHash3();
+        const hashState = new Hash3();
         hashState.hash(String(this.tokenName));
         hashState.hash(String(this.tokenSymbol));
         hashState.hash(String(this.tokenType));
@@ -185,5 +183,24 @@ export class TokenModel {
                 weight: this._weight
             }
         }
+    }
+
+    /**
+     * Create model
+     * @param raw
+     * @param options
+     * @public
+     * @static
+     */
+    public static fromEntity(
+        raw: ITokenRawData,
+        options: CompareOptions
+    ): TokenModel {
+        if (!raw) {
+            throw new Error('Unknown token');
+        }
+        const tokenModel = new TokenModel(raw, options);
+        tokenModel.update(options);
+        return tokenModel;
     }
 }

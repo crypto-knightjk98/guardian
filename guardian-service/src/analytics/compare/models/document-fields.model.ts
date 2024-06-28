@@ -1,4 +1,4 @@
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
+import { CompareOptions, IVC, IVP } from '../interfaces/index.js';
 import { ArrayPropertyModel, DocumentPropertyModel, ObjectPropertyModel, PropertyModel } from './property.model.js';
 import { SchemaModel } from './schema.model.js';
 
@@ -25,8 +25,7 @@ export class DocumentFieldsModel {
      */
     public readonly schemas: string[];
 
-    constructor(document: any) {
-        this.type = document.type;
+    constructor(document: IVC | IVP) {
         if (typeof document.type === 'string') {
             this.type = document.type;
         } else if (Array.isArray(document.type)) {

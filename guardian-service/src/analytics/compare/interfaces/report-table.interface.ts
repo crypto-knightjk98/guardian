@@ -1,4 +1,4 @@
-import { IColumn } from 'analytics/table/report-column.js';
+import { IColumn } from './report-column.js';
 
 /**
  * Report Table

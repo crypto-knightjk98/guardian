@@ -1,7 +1,4 @@
-import { IRecordResult } from '@guardian/common';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
+import { CompareOptions, IWeightModel, IKeyMap, IRecordResult } from '../interfaces/index.js';
 import { WeightType } from '../types/weight.type.js';
 import { DocumentModel } from './document.model.js';
 

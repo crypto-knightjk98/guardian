@@ -1,11 +1,9 @@
-import { PolicyModule } from '@guardian/common';
-import { BlockModel } from './block.model.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
+import { CompareOptions, IKeyMap, IModuleRawData } from '../interfaces/index.js';
+import { PropertyType } from '../types/index.js';
 import { PropertyModel } from './property.model.js';
-import { PropertyType } from '../types/property.type.js';
 import { VariableModel } from './variable.model.js';
 import { CompareUtils } from '../utils/utils.js';
+import { BlockModel } from './block.model.js';
 
 /**
  * Policy Model
@@ -65,7 +63,7 @@ export class ModuleModel {
      */
     private readonly _list: BlockModel[];
 
-    constructor(policyModule: PolicyModule, options: CompareOptions) {
+    constructor(policyModule: IModuleRawData, options: CompareOptions) {
         this.options = options;
 
         this.id = policyModule.id;

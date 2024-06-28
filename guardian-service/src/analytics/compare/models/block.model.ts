@@ -1,18 +1,14 @@
-import MurmurHash3 from 'imurmurhash';
-import { CompareOptions, IChildrenLvl, IPropertiesLvl } from '../interfaces/compare-options.interface.js';
+
+import { CompareOptions, IChildrenLvl, IPropertiesLvl, IArtifacts, IKeyMap, IWeightModel, IWeightBlock, IBlockRawData } from '../interfaces/index.js';
+import { PropertyType, WeightType } from '../types/index.js';
+import { CompareUtils } from '../utils/index.js';
+import { Hash3 } from '../hash/utils.js';
 import { EventModel } from './event.model.js';
 import { BlockPropertiesModel } from './block-properties.model.js';
-import { WeightType } from '../types/weight.type.js';
 import { ArtifactModel } from './artifact.model.js';
-import { IArtifacts } from '../interfaces/artifacts.interface.js';
 import { SchemaModel } from './schema.model.js';
 import { PropertyModel } from './property.model.js';
-import { PropertyType } from '../types/property.type.js';
-import { IKeyMap } from '../interfaces/key-map.interface.js';
 import { TokenModel } from './token.model.js';
-import { IWeightModel } from '../interfaces/weight-model.interface.js';
-import { CompareUtils } from '../utils/utils.js';
-import { IWeightBlock } from '../interfaces/weight-block.interface.js';
 
 /**
  * Block Model
@@ -95,7 +91,7 @@ export class BlockModel implements IWeightModel {
      */
     private _hash: string;
 
-    constructor(json: any, index: number) {
+    constructor(json: IBlockRawData, index: number) {
         this.blockType = json.blockType;
         this.tag = json.tag;
         this.index = index;
@@ -113,7 +109,7 @@ export class BlockModel implements IWeightModel {
      * @param json
      * @private
      */
-    private createEvents(json: any): EventModel[] {
+    private createEvents(json: IBlockRawData): EventModel[] {
         if (Array.isArray(json.events)) {
             return json.events.map((e: any) => new EventModel(e));
         }
@@ -125,7 +121,7 @@ export class BlockModel implements IWeightModel {
      * @param json
      * @private
      */
-    private createArtifacts(json: any): ArtifactModel[] {
+    private createArtifacts(json: IBlockRawData): ArtifactModel[] {
         if (Array.isArray(json.artifacts)) {
             return json.artifacts.map((e: any) => new ArtifactModel(e));
         }
@@ -140,8 +136,8 @@ export class BlockModel implements IWeightModel {
     public update(options: CompareOptions): void {
         const weights = [];
         const weightMap = {};
+        const hash3 = new Hash3();
 
-        let _hashState: any;
         let _children = '0';
         let _children1 = '0';
         let _children2 = '0';
@@ -150,28 +146,28 @@ export class BlockModel implements IWeightModel {
         let _hash = '0';
 
         if (this._children) {
-            _hashState = MurmurHash3();
-            _hashState.hash(this.key);
+            hash3.clear();
+            hash3.add(this.key);
             for (const child of this._children) {
-                _hashState.hash(String(child._hash));
+                hash3.add(String(child._hash));
             }
-            _hash = String(_hashState.result());
+            _hash = hash3.result();
         }
 
         if (this._children && this._children.length) {
-            _hashState = MurmurHash3();
-            _hashState.hash(this.key);
+            hash3.clear();
+            hash3.add(this.key);
             for (const child of this._children) {
-                _hashState.hash(child.key);
+                hash3.add(child.key);
             }
-            _children1 = String(_hashState.result());
+            _children1 = hash3.result();
 
-            _hashState = MurmurHash3();
-            _hashState.hash(this.key);
+            hash3.clear();
+            hash3.add(this.key);
             for (const child of this._children) {
-                _hashState.hash(child.getWeight(WeightType.CHILD_LVL_2));
+                hash3.add(child.getWeight(WeightType.CHILD_LVL_2));
             }
-            _children2 = String(_hashState.result());
+            _children2 = hash3.result();
 
             if (options.childLvl === IChildrenLvl.All) {
                 _children = _children2;
@@ -183,17 +179,17 @@ export class BlockModel implements IWeightModel {
         }
 
         if (this._prop) {
-            _hashState = MurmurHash3();
-            _hashState.hash(this.key)
-            _hashState.hash(this._prop.hash(options));
-            _prop = String(_hashState.result());
+            hash3.clear();
+            hash3.add(this.key)
+            hash3.add(this._prop.hash(options));
+            _prop = hash3.result();
         }
 
         if (this.tag) {
-            _hashState = MurmurHash3();
-            _hashState.hash(this.key)
-            _hashState.hash(this.tag);
-            _tag = String(_hashState.result());
+            hash3.clear();
+            hash3.add(this.key)
+            hash3.add(this.tag);
+            _tag = hash3.result();
         }
 
         /*

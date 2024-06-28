@@ -1,16 +1,11 @@
-import { BlockModel } from '../models/block.model.js';
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { Status } from '../types/status.type.js';
-import { EventModel } from '../models/event.model.js';
+import { BlockModel, EventModel, ArtifactModel, AnyPropertyModel, PropertyModel } from '../models/index.js';
+import { CompareOptions, IRate, IRateMap } from '../interfaces/index.js';
+import { Status } from '../types/index.js';
 import { PropertiesRate } from './properties-rate.js';
 import { EventsRate } from './events-rate.js';
 import { PermissionsRate } from './permissions-rate.js';
 import { ArtifactsRate } from './artifacts-rate.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { ArtifactModel } from '../models/artifact.model.js';
 import { Rate } from './rate.js';
-import { AnyPropertyModel, PropertyModel } from '../models/property.model.js';
-import { IRateMap } from '../interfaces/rate-map.interface.js';
 import { CompareUtils } from '../utils/utils.js';
 
 /**

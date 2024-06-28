@@ -1,7 +1,5 @@
-import { CompareOptions } from '../interfaces/compare-options.interface.js';
-import { IRateTable } from '../interfaces/rate-table.interface.js';
-import { IRate } from '../interfaces/rate.interface.js';
-import { Status } from '../types/status.type.js';
+import { CompareOptions, IRateTable, IRate } from '../interfaces/index.js';
+import { Status } from '../types/index.js';
 
 /**
  * Calculates the difference between two Permissions

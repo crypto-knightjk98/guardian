@@ -1,6 +1,5 @@
-import MurmurHash3 from 'imurmurhash';
-import { CompareOptions, IEventsLvl } from '../interfaces/compare-options.interface.js';
-import { IWeightItem } from '../interfaces/weight-item.interface.js';
+import { Hash3 } from '../hash/utils.js';
+import { IBlockArtifactRawData, IWeightItem, CompareOptions, IEventsLvl } from '../interfaces/index.js';
 
 /**
  * Artifact Model
@@ -45,7 +44,7 @@ export class ArtifactModel {
      */
     private _hash: string;
 
-    constructor(json: any) {
+    constructor(json: IBlockArtifactRawData) {
         this.name = json.name;
         this.uuid = json.uuid;
         this.type = json.type;
@@ -59,11 +58,11 @@ export class ArtifactModel {
      * @public
      */
     public update(data: string, options: CompareOptions): void {
-        const hashState = MurmurHash3();
-        hashState.hash(this.name);
-        hashState.hash(this.type);
-        hashState.hash(this.extension);
-        hashState.hash(data);
+        const hashState = new Hash3();
+        hashState.add(this.name);
+        hashState.add(this.type);
+        hashState.add(this.extension);
+        hashState.add(data);
         const weight = String(hashState.result());
         if (options.eventLvl === IEventsLvl.All) {
             this._weight = weight;

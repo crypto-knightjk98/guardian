@@ -1,5 +1,4 @@
-import { IRateTable } from '../interfaces/rate-table.interface.js';
-import { IReportTable } from '../interfaces/report-table.interface.js';
+import { IRateTable, IReportTable } from '../interfaces/index.js';
 
 interface IMergeResult<T> {
     mainIndex: number;
